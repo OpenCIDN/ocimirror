@@ -186,10 +186,8 @@ func (c *CIDN) newBlob(host, image, digest string, priority int64) *v1alpha1.Blo
 	case "ollama.com":
 		blob.Spec.ForceAcceptRanges = true
 	case "public.ecr.aws":
-		// Its blob HEAD returns 401 even with a valid token; a single chunk makes CIDN skip that probe.
-		blob.Spec.ChunksNumber = 1
-		blob.Spec.MaximumRunning = 1
-		blob.Spec.MinimumChunkSize = 0
+		// Its blob HEAD returns 401 even with a valid token, so probe with a GET instead.
+		blob.Spec.SkipHead = true
 	}
 	return blob
 }
