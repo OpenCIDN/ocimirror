@@ -85,6 +85,7 @@ func TestBlobCreatesObject(t *testing.T) {
 					}},
 					ForceAcceptRanges: true,
 					ContentSha256:     testSha256,
+					SkipHead:          true,
 				},
 			},
 		},
@@ -115,6 +116,7 @@ func TestBlobCreatesObject(t *testing.T) {
 						SkipIfExists: true,
 					}},
 					ContentSha256: testSha256,
+					SkipHead:      true,
 				},
 			},
 		},
@@ -146,18 +148,18 @@ func TestNewBlob(t *testing.T) {
 		MaximumRunning    int64
 		MinimumChunkSize  int64
 		ForceAcceptRanges bool
+		SkipHead          bool
 	}
 	var (
-		defaultTransfer = transfer{MaximumRunning: 5, MinimumChunkSize: 256 << 20}
-		forceRange      = transfer{MaximumRunning: 5, MinimumChunkSize: 256 << 20, ForceAcceptRanges: true}
-		singleRequest   = transfer{ChunksNumber: 1, MaximumRunning: 1}
+		defaultTransfer = transfer{MaximumRunning: 5, MinimumChunkSize: 256 << 20, SkipHead: true}
+		forceRange      = transfer{MaximumRunning: 5, MinimumChunkSize: 256 << 20, ForceAcceptRanges: true, SkipHead: true}
 	)
 	tests := []struct {
 		host  string
 		group string
 		want  transfer
 	}{
-		{host: "public.ecr.aws", group: "public.ecr.aws/library/alpine", want: singleRequest},
+		{host: "public.ecr.aws", group: "public.ecr.aws/library/alpine", want: defaultTransfer},
 		{host: "ollama.com", group: "ollama.com/library/alpine", want: forceRange},
 		{host: "registry-1.docker.io", group: "docker.io/library/alpine", want: defaultTransfer},
 		{host: "ghcr.io", group: "ghcr.io/library/alpine", want: defaultTransfer},
@@ -171,7 +173,7 @@ func TestNewBlob(t *testing.T) {
 			blob := c.newBlob(tt.host, testImage, testDigest, 2)
 			spec := blob.Spec
 
-			got := transfer{spec.ChunksNumber, spec.MaximumRunning, spec.MinimumChunkSize, spec.ForceAcceptRanges}
+			got := transfer{spec.ChunksNumber, spec.MaximumRunning, spec.MinimumChunkSize, spec.ForceAcceptRanges, spec.SkipHead}
 			if got != tt.want {
 				t.Errorf("transfer = %+v, want %+v", got, tt.want)
 			}
