@@ -179,15 +179,14 @@ func (c *CIDN) newBlob(host, image, digest string, priority int64) *v1alpha1.Blo
 				},
 			},
 			ContentSha256: registry.CleanDigest(digest),
+			// Replace the HEAD probe with a GET whose body becomes the first part.
+			// public.ecr.aws also needs it: its blob HEAD returns 401 even with a valid token.
+			SkipHead: true,
 		},
 	}
 
-	switch host {
-	case "ollama.com":
+	if host == "ollama.com" {
 		blob.Spec.ForceAcceptRanges = true
-	case "public.ecr.aws":
-		// Its blob HEAD returns 401 even with a valid token, so probe with a GET instead.
-		blob.Spec.SkipHead = true
 	}
 	return blob
 }
